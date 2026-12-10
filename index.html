@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERKOM PKH Umbulsari — Kumpul & Pantau Berkas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>VERKOM PKH Umbulsari</h1>
+        <p class="subtitle">Pengumpulan &amp; Kontrol Berkas Lansia, AUD, dan Disabilitas (Okt • Nov • Des)</p>
+      </div>
+      <div class="topbar-actions">
+        <span id="connBadge" class="conn-badge" title="Status penyimpanan berkas">Memeriksa koneksi...</span>
+        <button id="btnSettings" class="btn-icon" type="button" title="Pengaturan Koneksi">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar">
+    <div class="container tabs-inner">
+      <button class="tab-btn active" data-tab="upload" type="button">📤 Kirim Berkas</button>
+      <button class="tab-btn" data-tab="monitor" type="button">📊 Pantau Ketua Kelompok</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- TAB 1: KIRIM BERKAS -->
+    <section id="tab-upload" class="tab-panel active">
+      <div class="card search-card">
+        <h2>Cari Data KPM</h2>
+        <p class="helper-text">Masukkan <strong>No. KK</strong> (untuk menampilkan seluruh anggota wajib verkom dalam 1 keluarga) atau <strong>NIK</strong> (16 digit), atau ketik <strong>Nama</strong>.</p>
+        <form id="searchForm" class="search-form">
+          <input
+            id="searchInput"
+            type="text"
+            inputmode="search"
+            placeholder="Contoh: 3509051609050351 (KK / NIK / Nama)"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">Cari</button>
+          <button type="button" id="btnClearSearch" class="btn btn-ghost">Reset</button>
+        </form>
+        <div id="searchSummary" class="search-summary hidden"></div>
+      </div>
+
+      <div id="kpmResults" class="kpm-results">
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <p>Ketik <strong>No. KK</strong> atau <strong>NIK</strong> di atas untuk mulai mengirim berkas atau menandai status KPM.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PANTAU KETUA KELOMPOK -->
+    <section id="tab-monitor" class="tab-panel">
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <span class="stat-label">Total Wajib Berkas</span>
+          <strong class="stat-value" id="statTotal">0</strong>
+        </div>
+        <div class="stat-card stat-ok">
+          <span class="stat-label">Lengkap (3 Bulan)</span>
+          <strong class="stat-value" id="statComplete">0</strong>
+        </div>
+        <div class="stat-card stat-warn">
+          <span class="stat-label">Sebagian / Belum Kirim</span>
+          <strong class="stat-value" id="statPending">0</strong>
+        </div>
+        <div class="stat-card stat-dead">
+          <span class="stat-label">Meninggal (Bebas Upload)</span>
+          <strong class="stat-value" id="statDeceased">0</strong>
+        </div>
+      </div>
+
+      <div class="card filter-card">
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="filterKelompok">Kelompok</label>
+            <select id="filterKelompok">
+              <option value="">Semua Kelompok</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterKomponen">Komponen</label>
+            <select id="filterKomponen">
+              <option value="">Semua Komponen</option>
+              <option value="LANSIA">Lansia</option>
+              <option value="AUD">AUD (Anak Usia Dini)</option>
+              <option value="DISABILITAS">Disabilitas</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterStatus">Status Berkas</label>
+            <select id="filterStatus">
+              <option value="">Semua Status</option>
+              <option value="belum_sama_sekali">Belum Kirim Sama Sekali</option>
+              <option value="sebagian">Baru Sebagian Bulan</option>
+              <option value="lengkap">Sudah Lengkap 3 Bulan</option>
+              <option value="meninggal">Meninggal</option>
+            </select>
+          </div>
+          <div class="filter-group filter-search">
+            <label for="filterText">Cari Cepat</label>
+            <input id="filterText" type="text" placeholder="Nama / NIK / KK..." />
+          </div>
+        </div>
+        <div class="filter-actions">
+          <span id="tableCount" class="helper-text">Menampilkan 0 data</span>
+          <button id="btnExportCsv" type="button" class="btn btn-secondary">⬇️ Unduh Rekap Excel (CSV)</button>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama &amp; Identitas</th>
+                <th>Komponen</th>
+                <th>Wilayah</th>
+                <th class="col-month">Okt</th>
+                <th class="col-month">Nov</th>
+                <th class="col-month">Des</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="monitorTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL PENGATURAN -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Pengaturan Penyimpanan</h3>
+        <button id="closeSettings" class="btn-icon" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="helper-text">
+          Jika web dijalankan lewat <strong>Server Lokal</strong> di laptop pendamping, penyimpanan otomatis tersambung.
+          Jika web di-host online (misalnya di <code>openbot.site</code>), tempel URL <strong>Google Apps Script Web App</strong> di bawah ini agar semua berkas masuk ke Google Drive Anda.
+        </p>
+        <label class="field-label" for="gasUrlInput">URL Google Apps Script (Opsional)</label>
+        <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        <div class="modal-actions">
+          <button id="saveGasUrl" class="btn btn-primary" type="button">Simpan Koneksi</button>
+          <button id="resetGasUrl" class="btn btn-ghost" type="button">Gunakan Bawaan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI MENINGGAL -->
+  <div id="deceasedModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="deceasedModalTitle">Tandai KPM Meninggal</h3>
+        <button id="closeDeceased" class="btn-icon" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="deceasedModalDesc" class="helper-text"></p>
+        <label class="field-label" for="deceasedNote">Catatan (Opsional, misal bulan/tanggal meninggal)</label>
+        <input id="deceasedNote" type="text" placeholder="Contoh: Meninggal November 2026" />
+        <div class="modal-actions">
+          <button id="confirmDeceased" class="btn btn-danger" type="button">Ya, Tandai Meninggal</button>
+          <button id="cancelDeceased" class="btn btn-ghost" type="button">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
