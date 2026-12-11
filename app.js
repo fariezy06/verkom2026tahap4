@@ -517,6 +517,118 @@ function exportCsv() {
   a.click();
 }
 
+function pdfEscape(str) {
+  return String(str || "")
+    .replace(/[^\x20-\x7E]/g, " ")
+    .replace(/\\/g, "\\\\")
+    .replace(/\(/g, "\\(")
+    .replace(/\)/g, "\\)");
+}
+
+function buildSimplePdf(title, subtitle1, subtitle2, rows) {
+  const pageW = 595.28; // A4 portrait
+  const pageH = 841.89;
+  const margin = 32;
+  const lineH = 14;
+  const cols = [
+    { label: "No", x: margin, w: 24 },
+    { label: "Nama / NIK", x: margin + 26, w: 175 },
+    { label: "Kelompok", x: margin + 205, w: 105 },
+    { label: "Komponen", x: margin + 314, w: 95 },
+    { label: "Okt", x: margin + 415, w: 36 },
+    { label: "Nov", x: margin + 455, w: 36 },
+    { label: "Des", x: margin + 495, w: 36 }
+  ];
+
+  const pages = [];
+  let cmds = [];
+  let y = pageH - 42;
+
+  const drawHeader = (isFirst) => {
+    if (isFirst) {
+      cmds.push(`BT /F2 12 Tf ${margin} ${y} Td (${pdfEscape(title)}) Tj ET`);
+      y -= 16;
+      cmds.push(`BT /F1 8.5 Tf ${margin} ${y} Td (${pdfEscape(subtitle1)}) Tj ET`);
+      y -= 12;
+      cmds.push(`BT /F1 8.5 Tf ${margin} ${y} Td (${pdfEscape(subtitle2)}) Tj ET`);
+      y -= 14;
+    }
+    cmds.push(`0.85 w ${margin} ${y + 10} m ${pageW - margin} ${y + 10} l S`);
+    cols.forEach((c) => {
+      cmds.push(`BT /F2 8 Tf ${c.x} ${y} Td (${pdfEscape(c.label)}) Tj ET`);
+    });
+    y -= 6;
+    cmds.push(`0.5 w ${margin} ${y} m ${pageW - margin} ${y} l S`);
+    y -= 12;
+  };
+
+  drawHeader(true);
+
+  rows.forEach((r) => {
+    if (y < 46) {
+      pages.push(cmds.join("\n"));
+      cmds = [];
+      y = pageH - 42;
+      drawHeader(false);
+    }
+    const vals = [
+      String(r.no),
+      `${r.nama.slice(0, 26)} (${r.nik})`.slice(0, 44),
+      r.kelompok.slice(0, 20),
+      r.komponen.slice(0, 18),
+      r.okt,
+      r.nov,
+      r.des
+    ];
+    vals.forEach((v, i) => {
+      cmds.push(`BT /F1 7.5 Tf ${cols[i].x} ${y} Td (${pdfEscape(v)}) Tj ET`);
+    });
+    y -= lineH;
+  });
+
+  pages.push(cmds.join("\n"));
+
+  // Assemble PDF 1.4 objects
+  const objects = [];
+  const addObj = (body) => {
+    objects.push(body);
+    return objects.length;
+  };
+
+  const catalogId = addObj("");
+  const pagesId = addObj("");
+  const font1Id = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  const font2Id = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+
+  const pageIds = [];
+  pages.forEach((streamText) => {
+    const contentId = addObj(`<< /Length ${streamText.length} >>\nstream\n${streamText}\nendstream`);
+    const pId = addObj(
+      `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /Font << /F1 ${font1Id} 0 R /F2 ${font2Id} 0 R >> >> /Contents ${contentId} 0 R >>`
+    );
+    pageIds.push(pId);
+  });
+
+  objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+  objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
+
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  objects.forEach((obj, idx) => {
+    offsets.push(pdf.length);
+    pdf += `${idx + 1} 0 obj\n${obj}\nendobj\n`;
+  });
+
+  const xrefStart = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+  return new Blob([pdf], { type: "application/pdf" });
+}
+
 function exportPdf() {
   const filtered = getFilteredMonitorList();
   const kelompok = el("filterKelompok").value || "Semua Kelompok";
@@ -527,25 +639,40 @@ function exportPdf() {
   let complete = 0;
   let pending = 0;
   let deceased = 0;
-  filtered.forEach((k) => {
-    const st = getKpmCompletionStatus(k.nik);
-    if (st === "meninggal") deceased++;
-    else if (st === "lengkap") complete++;
+  const rows = filtered.map((k, idx) => {
+    const st = getRecordState(k.nik);
+    const isDead = Boolean(st.deceased);
+    const comp = getKpmCompletionStatus(k.nik);
+    if (comp === "meninggal") deceased++;
+    else if (comp === "lengkap") complete++;
     else pending++;
+
+    const mark = (mKey) => (isDead ? "MNG" : st.files?.[mKey] ? "OK" : "-");
+    return {
+      no: idx + 1,
+      nama: k.nama,
+      nik: k.nik,
+      kelompok: k.kelompok || "-",
+      komponen: k.komponen.join(", "),
+      okt: mark("oktober"),
+      nov: mark("november"),
+      des: mark("desember")
+    };
   });
 
-  const nowStr = new Date().toLocaleString("id-ID", {
-    dateStyle: "long",
-    timeStyle: "short"
-  });
+  const nowStr = new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+  const blob = buildSimplePdf(
+    "REKAP BERKAS VERKOM PKH UMBULSARI",
+    `Filter: ${kelompok} | Komponen: ${komp} | Status: ${statusLabel}`,
+    `Total: ${filtered.length} | Lengkap: ${complete} | Belum/Sebagian: ${pending} | Meninggal: ${deceased} | ${nowStr}`,
+    rows
+  );
 
-  el("printHeader").innerHTML = `
-    <h2>REKAP PENGUMPULAN BERKAS VERKOM PKH UMBULSARI</h2>
-    <p><strong>Filter:</strong> Kelompok: ${escapeHtml(kelompok)} • Komponen: ${escapeHtml(komp)} • Status: ${escapeHtml(statusLabel)}</p>
-    <p><strong>Ringkasan (${filtered.length} KPM):</strong> Lengkap 3 Bulan: ${complete} • Belum Lengkap/Kirim: ${pending} • Meninggal: ${deceased} • Dicetak: ${escapeHtml(nowStr)}</p>
-  `;
-
-  window.print();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `rekap_verkom_pkh_${new Date().toISOString().slice(0, 10)}.pdf`;
+  a.click();
+  showToast("File PDF rekap berhasil diunduh.");
 }
 
 function switchTab(tabName) {
