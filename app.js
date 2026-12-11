@@ -6,11 +6,12 @@ const MONTHS = [
 
 const STORAGE_STATE_KEY = "verkom_pkh_state_v1";
 const STORAGE_GAS_KEY = "verkom_pkh_gas_url";
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbz9-vanQKVzhWqpRBTsKB-gFEgETEdu59J0NJlDcH83LIoTvwVGgQ8rGaW_QGow8j2K/exec";
 
 let kpmList = [];
 let statusMap = {}; // { [nik]: { deceased: bool, deceasedNote: string, files: { oktober: {...}, november: {...}, desember: {...} } } }
 let backendMode = "localStorage"; // "localApi" | "gas" | "localStorage"
-let gasUrl = localStorage.getItem(STORAGE_GAS_KEY) || "";
+let gasUrl = localStorage.getItem(STORAGE_GAS_KEY) || DEFAULT_GAS_URL;
 let pendingDeceasedNik = null;
 
 const el = (id) => document.getElementById(id);
@@ -516,6 +517,37 @@ function exportCsv() {
   a.click();
 }
 
+function exportPdf() {
+  const filtered = getFilteredMonitorList();
+  const kelompok = el("filterKelompok").value || "Semua Kelompok";
+  const komp = el("filterKomponen").value || "Semua Komponen";
+  const statusSelect = el("filterStatus");
+  const statusLabel = statusSelect.options[statusSelect.selectedIndex]?.text || "Semua Status";
+
+  let complete = 0;
+  let pending = 0;
+  let deceased = 0;
+  filtered.forEach((k) => {
+    const st = getKpmCompletionStatus(k.nik);
+    if (st === "meninggal") deceased++;
+    else if (st === "lengkap") complete++;
+    else pending++;
+  });
+
+  const nowStr = new Date().toLocaleString("id-ID", {
+    dateStyle: "long",
+    timeStyle: "short"
+  });
+
+  el("printHeader").innerHTML = `
+    <h2>REKAP PENGUMPULAN BERKAS VERKOM PKH UMBULSARI</h2>
+    <p><strong>Filter:</strong> Kelompok: ${escapeHtml(kelompok)} • Komponen: ${escapeHtml(komp)} • Status: ${escapeHtml(statusLabel)}</p>
+    <p><strong>Ringkasan (${filtered.length} KPM):</strong> Lengkap 3 Bulan: ${complete} • Belum Lengkap/Kirim: ${pending} • Meninggal: ${deceased} • Dicetak: ${escapeHtml(nowStr)}</p>
+  `;
+
+  window.print();
+}
+
 function switchTab(tabName) {
   document.querySelectorAll(".tab-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.tab === tabName);
@@ -553,6 +585,7 @@ async function init() {
   });
   el("filterText").addEventListener("input", renderMonitor);
   el("btnExportCsv").addEventListener("click", exportCsv);
+  el("btnExportPdf").addEventListener("click", exportPdf);
 
   // Settings Modal
   el("btnSettings").addEventListener("click", () => {
@@ -570,9 +603,9 @@ async function init() {
     showToast("Koneksi diperbarui.");
   });
   el("resetGasUrl").addEventListener("click", async () => {
-    gasUrl = "";
+    gasUrl = DEFAULT_GAS_URL;
     localStorage.removeItem(STORAGE_GAS_KEY);
-    el("gasUrlInput").value = "";
+    el("gasUrlInput").value = DEFAULT_GAS_URL;
     el("settingsModal").classList.add("hidden");
     await detectBackendAndLoadState();
     runCurrentSearch();

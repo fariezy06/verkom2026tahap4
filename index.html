@@ -110,9 +110,14 @@
         </div>
         <div class="filter-actions">
           <span id="tableCount" class="helper-text">Menampilkan 0 data</span>
-          <button id="btnExportCsv" type="button" class="btn btn-secondary">⬇️ Unduh Rekap Excel (CSV)</button>
+          <div class="export-actions">
+            <button id="btnExportCsv" type="button" class="btn btn-secondary">⬇️ Unduh Rekap Excel (CSV)</button>
+            <button id="btnExportPdf" type="button" class="btn btn-primary">📄 Unduh Rekap PDF</button>
+          </div>
         </div>
       </div>
+
+      <div id="printHeader" class="print-only"></div>
 
       <div class="card table-card">
         <div class="table-wrap">
