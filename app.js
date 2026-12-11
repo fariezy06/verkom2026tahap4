@@ -13,6 +13,8 @@ let statusMap = {}; // { [nik]: { deceased: bool, deceasedNote: string, files: {
 let backendMode = "localStorage"; // "localApi" | "gas" | "localStorage"
 let gasUrl = localStorage.getItem(STORAGE_GAS_KEY) || DEFAULT_GAS_URL;
 let pendingDeceasedNik = null;
+let sortField = "kelompok"; // "nama" | "komponen" | "kelompok" | "oktober" | "november" | "desember"
+let sortDir = "asc"; // "asc" | "desc"
 
 const el = (id) => document.getElementById(id);
 
@@ -381,11 +383,16 @@ function populateFilters() {
   });
 }
 
+function monthSortRank(nik, monthKey) {
+  const st = getRecordState(nik);
+  if (st.deceased) return 2;
+  return st.files?.[monthKey] ? 1 : 0; // 0 = belum kirim, 1 = sudah kirim, 2 = meninggal
+}
+
 function getFilteredMonitorList() {
   const kelompok = el("filterKelompok").value;
   const komp = el("filterKomponen").value;
   const status = el("filterStatus").value;
-  const sortBy = el("filterSort")?.value || "kelompok_asc";
   const text = el("filterText").value.trim().toLowerCase();
 
   const filtered = kpmList.filter((k) => {
@@ -404,23 +411,37 @@ function getFilteredMonitorList() {
     return true;
   });
 
-  if (sortBy === "kelompok_asc") {
-    filtered.sort((a, b) =>
-      (a.kelompok || "").localeCompare(b.kelompok || "", "id") ||
-      a.nama.localeCompare(b.nama, "id")
-    );
-  } else if (sortBy === "nama_asc") {
-    filtered.sort((a, b) => a.nama.localeCompare(b.nama, "id"));
-  } else if (sortBy === "status_asc") {
-    const order = { belum_sama_sekali: 0, sebagian: 1, lengkap: 2, meninggal: 3 };
-    filtered.sort((a, b) =>
-      order[getKpmCompletionStatus(a.nik)] - order[getKpmCompletionStatus(b.nik)] ||
-      (a.kelompok || "").localeCompare(b.kelompok || "", "id") ||
-      a.nama.localeCompare(b.nama, "id")
-    );
-  }
+  const dir = sortDir === "asc" ? 1 : -1;
+  filtered.sort((a, b) => {
+    let cmp = 0;
+    if (sortField === "kelompok") {
+      cmp = (a.kelompok || "").localeCompare(b.kelompok || "", "id");
+    } else if (sortField === "nama") {
+      cmp = a.nama.localeCompare(b.nama, "id");
+    } else if (sortField === "komponen") {
+      cmp = a.komponen.join(", ").localeCompare(b.komponen.join(", "), "id");
+    } else if (sortField === "oktober" || sortField === "november" || sortField === "desember") {
+      cmp = monthSortRank(a.nik, sortField) - monthSortRank(b.nik, sortField);
+    }
+    if (cmp !== 0) return cmp * dir;
+    return a.nama.localeCompare(b.nama, "id");
+  });
 
   return filtered;
+}
+
+function updateSortHeadersUi() {
+  document.querySelectorAll("th.sortable[data-sort]").forEach((th) => {
+    const field = th.dataset.sort;
+    const arrow = th.querySelector(".sort-arrow");
+    if (field === sortField) {
+      th.classList.add("active-sort");
+      if (arrow) arrow.textContent = sortDir === "asc" ? "▲" : "▼";
+    } else {
+      th.classList.remove("active-sort");
+      if (arrow) arrow.textContent = "⇅";
+    }
+  });
 }
 
 function renderMonitor() {
@@ -726,8 +747,21 @@ async function init() {
     runCurrentSearch();
   });
 
-  ["filterKelompok", "filterKomponen", "filterStatus", "filterSort"].forEach((id) => {
+  ["filterKelompok", "filterKomponen", "filterStatus"].forEach((id) => {
     el(id).addEventListener("change", renderMonitor);
+  });
+  document.querySelectorAll("th.sortable[data-sort]").forEach((th) => {
+    th.addEventListener("click", () => {
+      const field = th.dataset.sort;
+      if (sortField === field) {
+        sortDir = sortDir === "asc" ? "desc" : "asc";
+      } else {
+        sortField = field;
+        sortDir = "asc";
+      }
+      updateSortHeadersUi();
+      renderMonitor();
+    });
   });
   el("filterText").addEventListener("input", renderMonitor);
   el("btnExportCsv").addEventListener("click", exportCsv);

@@ -466,6 +466,32 @@ th {
   text-transform: uppercase;
 }
 
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+th.sortable:hover {
+  background: #eef3f8;
+  color: var(--text);
+}
+
+th.sortable.active-sort {
+  color: var(--primary);
+  background: #eef4ff;
+}
+
+.sort-arrow {
+  font-size: 0.75rem;
+  margin-left: 3px;
+  opacity: 0.7;
+}
+
+th.sortable.active-sort .sort-arrow {
+  opacity: 1;
+}
+
 .col-month {
   text-align: center;
   width: 64px;

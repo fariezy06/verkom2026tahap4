@@ -103,15 +103,6 @@
               <option value="meninggal">Meninggal</option>
             </select>
           </div>
-          <div class="filter-group">
-            <label for="filterSort">Urutkan</label>
-            <select id="filterSort">
-              <option value="kelompok_asc" selected>Kelompok (A–Z)</option>
-              <option value="nama_asc">Nama (A–Z)</option>
-              <option value="status_asc">Belum Kirim Dulu</option>
-              <option value="asli">Urutan Asli Excel</option>
-            </select>
-          </div>
           <div class="filter-group filter-search">
             <label for="filterText">Cari Cepat</label>
             <input id="filterText" type="text" placeholder="Nama / NIK / KK..." />
@@ -134,12 +125,12 @@
             <thead>
               <tr>
                 <th>No</th>
-                <th>Nama &amp; Identitas</th>
-                <th>Komponen</th>
-                <th>Wilayah</th>
-                <th class="col-month">Okt</th>
-                <th class="col-month">Nov</th>
-                <th class="col-month">Des</th>
+                <th class="sortable" data-sort="nama">Nama &amp; Identitas <span class="sort-arrow">⇅</span></th>
+                <th class="sortable" data-sort="komponen">Komponen <span class="sort-arrow">⇅</span></th>
+                <th class="sortable active-sort" data-sort="kelompok">Kelompok / Wilayah <span class="sort-arrow">▲</span></th>
+                <th class="col-month sortable" data-sort="oktober">Okt <span class="sort-arrow">⇅</span></th>
+                <th class="col-month sortable" data-sort="november">Nov <span class="sort-arrow">⇅</span></th>
+                <th class="col-month sortable" data-sort="desember">Des <span class="sort-arrow">⇅</span></th>
                 <th>Aksi</th>
               </tr>
             </thead>
