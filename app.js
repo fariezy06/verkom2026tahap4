@@ -385,9 +385,10 @@ function getFilteredMonitorList() {
   const kelompok = el("filterKelompok").value;
   const komp = el("filterKomponen").value;
   const status = el("filterStatus").value;
+  const sortBy = el("filterSort")?.value || "kelompok_asc";
   const text = el("filterText").value.trim().toLowerCase();
 
-  return kpmList.filter((k) => {
+  const filtered = kpmList.filter((k) => {
     if (kelompok && k.kelompok !== kelompok) return false;
     if (komp && !k.komponen.includes(komp)) return false;
     if (status && getKpmCompletionStatus(k.nik) !== status) return false;
@@ -402,6 +403,24 @@ function getFilteredMonitorList() {
     }
     return true;
   });
+
+  if (sortBy === "kelompok_asc") {
+    filtered.sort((a, b) =>
+      (a.kelompok || "").localeCompare(b.kelompok || "", "id") ||
+      a.nama.localeCompare(b.nama, "id")
+    );
+  } else if (sortBy === "nama_asc") {
+    filtered.sort((a, b) => a.nama.localeCompare(b.nama, "id"));
+  } else if (sortBy === "status_asc") {
+    const order = { belum_sama_sekali: 0, sebagian: 1, lengkap: 2, meninggal: 3 };
+    filtered.sort((a, b) =>
+      order[getKpmCompletionStatus(a.nik)] - order[getKpmCompletionStatus(b.nik)] ||
+      (a.kelompok || "").localeCompare(b.kelompok || "", "id") ||
+      a.nama.localeCompare(b.nama, "id")
+    );
+  }
+
+  return filtered;
 }
 
 function renderMonitor() {
@@ -707,7 +726,7 @@ async function init() {
     runCurrentSearch();
   });
 
-  ["filterKelompok", "filterKomponen", "filterStatus"].forEach((id) => {
+  ["filterKelompok", "filterKomponen", "filterStatus", "filterSort"].forEach((id) => {
     el(id).addEventListener("change", renderMonitor);
   });
   el("filterText").addEventListener("input", renderMonitor);
