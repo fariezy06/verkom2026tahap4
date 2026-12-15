@@ -3262,5 +3262,245 @@
     "rt": "5",
     "rw": "10",
     "kelompok": "BANJARSARI TIMUR"
+  },
+  {
+    "id": 205,
+    "nama": "SALIYAH",
+    "nik": "3509054107640066",
+    "kk": "3509051609059134",
+    "hubungan": "Istri/suami",
+    "usia": 62,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "SIDOREJO",
+    "dusun": "DUSUN KRAJAN",
+    "rt": "3",
+    "rw": "2",
+    "kelompok": "KRAJAN 2"
+  },
+  {
+    "id": 206,
+    "nama": "PRASETYO ADI",
+    "nik": "3509052207570002",
+    "kk": "3509051609059134",
+    "hubungan": "Kepala Keluarga",
+    "usia": 69,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "SIDOREJO",
+    "dusun": "DUSUN KRAJAN",
+    "rt": "3",
+    "rw": "2",
+    "kelompok": "KRAJAN 2"
+  },
+  {
+    "id": 207,
+    "nama": "RIYADI",
+    "nik": "3509050107640086",
+    "kk": "3509052303110026",
+    "hubungan": "Kepala Keluarga",
+    "usia": 62,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "SIDOREJO",
+    "dusun": "DUSUN GUMUK KEMBAR",
+    "rt": "2",
+    "rw": "7",
+    "kelompok": "B. SUKESI 1"
+  },
+  {
+    "id": 208,
+    "nama": "SUGIAYEM",
+    "nik": "3509054208600001",
+    "kk": "3509053008160003",
+    "hubungan": "Orangtua/mertua",
+    "usia": 66,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "SIDOREJO",
+    "dusun": "DUSUN GUMUK KEMBAR",
+    "rt": "3",
+    "rw": "5",
+    "kelompok": "B. SUKESI 2"
+  },
+  {
+    "id": 209,
+    "nama": "FIORELLA KEIRA PUTRI AGNA",
+    "nik": "3509055712250001",
+    "kk": "3509051303200008",
+    "hubungan": "Anak",
+    "usia": 1,
+    "komponen": [
+      "AUD"
+    ],
+    "desa": "SIDOREJO",
+    "dusun": "DUSUN KRAJAN",
+    "rt": "3",
+    "rw": "2",
+    "kelompok": "KRAJAN 2"
+  },
+  {
+    "id": 210,
+    "nama": "NGATINEM",
+    "nik": "3509054107380173",
+    "kk": "3509051609050379",
+    "hubungan": "Orangtua/mertua",
+    "usia": 88,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "SIDOREJO",
+    "dusun": "DUSUN GUMUK KEMBAR",
+    "rt": "2",
+    "rw": "6",
+    "kelompok": "B. SUKESI 2"
+  },
+  {
+    "id": 211,
+    "nama": "SUPARI",
+    "nik": "3509050107660073",
+    "kk": "3509051609050379",
+    "hubungan": "Kepala Keluarga",
+    "usia": 60,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "SIDOREJO",
+    "dusun": "DUSUN GUMUK KEMBAR",
+    "rt": "2",
+    "rw": "6",
+    "kelompok": "B. SUKESI 2"
+  },
+  {
+    "id": 212,
+    "nama": "WIJI",
+    "nik": "3509054107650152",
+    "kk": "3509051609050379",
+    "hubungan": "Istri/suami",
+    "usia": 61,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "SIDOREJO",
+    "dusun": "DUSUN GUMUK KEMBAR",
+    "rt": "2",
+    "rw": "6",
+    "kelompok": "B. SUKESI 2"
+  },
+  {
+    "id": 213,
+    "nama": "WINASIH",
+    "nik": "3509055006500001",
+    "kk": "3509050809260002",
+    "hubungan": "Kepala Keluarga",
+    "usia": 76,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "SIDOREJO",
+    "dusun": "DUSUN KRAJAN",
+    "rt": "3",
+    "rw": "3",
+    "kelompok": "KRAJAN 2"
+  },
+  {
+    "id": 214,
+    "nama": "WUSWINARNI",
+    "nik": "3509054802590001",
+    "kk": "3509051609057874",
+    "hubungan": "Kepala Keluarga",
+    "usia": 67,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "SIDOREJO",
+    "dusun": "DUSUN KRAJAN",
+    "rt": "1",
+    "rw": "3",
+    "kelompok": "KRAJAN 2"
+  },
+  {
+    "id": 215,
+    "nama": "MUHAMMAD FAIZ AZZAMI",
+    "nik": "3509051305200005",
+    "kk": "3509052807220005",
+    "hubungan": "Anak",
+    "usia": 6,
+    "komponen": [
+      "AUD"
+    ],
+    "desa": "GUNUNGSARI",
+    "dusun": "DUSUN BANJARSARI",
+    "rt": "4",
+    "rw": "12",
+    "kelompok": "BANJARSARI BARAT"
+  },
+  {
+    "id": 216,
+    "nama": "KENNIT",
+    "nik": "3509051507550001",
+    "kk": "3509051709053397",
+    "hubungan": "Kepala Keluarga",
+    "usia": 71,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "GUNUNGSARI",
+    "dusun": "DUSUN BANJARSARI",
+    "rt": "1",
+    "rw": "11",
+    "kelompok": "BANJARSARI BARAT"
+  },
+  {
+    "id": 217,
+    "nama": "EKA NURIS LESTARI",
+    "nik": "3509055903200003",
+    "kk": "3509052201190011",
+    "hubungan": "Anak",
+    "usia": 6,
+    "komponen": [
+      "AUD"
+    ],
+    "desa": "GUNUNGSARI",
+    "dusun": "DUSUN BANJARSARI",
+    "rt": "5",
+    "rw": "10",
+    "kelompok": "BANJARSARI TIMUR"
+  },
+  {
+    "id": 218,
+    "nama": "SUMARLIN",
+    "nik": "3509051404660001",
+    "kk": "3509051609050960",
+    "hubungan": "Kepala Keluarga",
+    "usia": 60,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "GUNUNGSARI",
+    "dusun": "DUSUN GUNUNGLINCING",
+    "rt": "1",
+    "rw": "5",
+    "kelompok": "LISA SEPTI YANTI"
+  },
+  {
+    "id": 219,
+    "nama": "TUNIAH",
+    "nik": "3509055707550002",
+    "kk": "3509051609055920",
+    "hubungan": "Lainnya",
+    "usia": 71,
+    "komponen": [
+      "LANSIA"
+    ],
+    "desa": "GUNUNGSARI",
+    "dusun": "DUSUN BANJAREJO",
+    "rt": "1",
+    "rw": "2",
+    "kelompok": "B. SHOLIKAH"
   }
 ]
